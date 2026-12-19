@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinic Performance Dashboard</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: #eef2f7;
+      color: #0f172a;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: #0f766e;
+    }
+    .status {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Clinic Performance Dashboard</h1>
+    <div class="status" id="status">Waiting for Google Sheets CSV URL...</div>
+    <div id="table-wrap"></div>
+  </div>
+
+  <script>
+    const CSV_URL = "YOUR_PUBLISHED_GOOGLE_SHEET_CSV_URL_HERE";
+
+    async function loadData() {
+      const statusEl = document.getElementById("status");
+      if (!CSV_URL || CSV_URL.startsWith("YOUR_")) {
+        statusEl.textContent = "Add your published Google Sheets CSV URL in index.html to load live KPIs.";
+        return;
+      }
+
+      try {
+        const res = await fetch(CSV_URL);
+        const text = await res.text();
+        const rows = text.trim().split("\n").map(r => r.split(","));
+        if (!rows.length) return;
+
+        const headers = rows[0];
+        const body = rows.slice(1);
+        let html = "<table><thead><tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>";
+        for (const row of body) {
+          html += "<tr>" + row.map(c => `<td>${c}</td>`).join("") + "</tr>";
+        }
+        html += "</tbody></table>";
+
+        document.getElementById("table-wrap").innerHTML = html;
+        statusEl.textContent = `Loaded ${body.length} rows`;
+      } catch (err) {
+        statusEl.textContent = "Could not load CSV feed.";
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
